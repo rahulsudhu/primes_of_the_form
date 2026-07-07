@@ -50,8 +50,8 @@ func TestValuesUpToDefinite(t *testing.T) {
 		{1, 0, 5},   // x²+5y², well found immediately
 		{2, 2, 3},   // simple well
 		{3, 2, 5},   // Δ=−56, non-symmetric well
-		{4, 1, 12},  // Example 25
-		{6, 5, 9},   // Example 25, reduction required
+		{4, 1, 12},  // Δ=−191
+		{6, 5, 9},   // Δ=−191, reduction required to reach the well
 		{31, 21, 4}, // needs several reduction steps
 		{1, 0, 14},
 		{2, 0, 7},
@@ -70,14 +70,15 @@ func TestValuesUpToIndefinite(t *testing.T) {
 		{5, 1, -11},  // Δ=221
 		{11, -1, -5}, // Δ=221, mirror class
 		{1, 0, -13},  // longer river period
-		{7, 0, -1},   // Example 4
+		{7, 0, -1},   // Δ=28
 	}
 	for _, f := range forms {
 		checkValues(t, f, 200, 400)
 	}
 }
 
-// Example 40/41: x²−5y² and x²+5y² represent 5 but not 2.
+// Representation of the special primes (2 and p | Δ) on small topographs,
+// e.g. x²±5y² represent 5 but not 2.
 func TestRepresentsRamified(t *testing.T) {
 	cases := []struct {
 		f    Form
@@ -88,12 +89,12 @@ func TestRepresentsRamified(t *testing.T) {
 		{Form{1, 0, 5}, 2, false},
 		{Form{1, 0, -5}, 5, true},
 		{Form{1, 0, -5}, 2, false},
-		{Form{1, 0, 14}, 2, false}, // Example 44: x²+14y² represents neither 2 nor 7
+		{Form{1, 0, 14}, 2, false}, // x²+14y² represents neither 2 nor 7...
 		{Form{1, 0, 14}, 7, false},
 		{Form{2, 0, 7}, 2, true}, // ...but 2x²+7y² represents both
 		{Form{2, 0, 7}, 7, true},
-		{Form{1, 0, -2}, 2, true},  // 2 = 2² − 2·1²
-		{Form{1, 0, -8}, 2, false}, // Example 42
+		{Form{1, 0, -2}, 2, true}, // 2 = 2² − 2·1²
+		{Form{1, 0, -8}, 2, false},
 		{Form{1, 0, 3}, 3, true},
 		{Form{1, 0, -3}, 13, true}, // 13 = 4² − 3·1²
 		{Form{1, 0, -3}, 2, false},

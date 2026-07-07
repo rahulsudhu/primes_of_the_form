@@ -14,7 +14,7 @@ func mustChars(t *testing.T, D int64) *CharacterSystem {
 	return cs
 }
 
-// The Section 9 table: which characters appear for each Δ (mod 16/32) case.
+// Which characters appear for each Δ (mod 16/32) case, with μ and conductor.
 func TestCharacterSystemShape(t *testing.T) {
 	cases := []struct {
 		D       int64
@@ -63,8 +63,8 @@ func TestCharacterSystemRejectsSquares(t *testing.T) {
 	}
 }
 
-// Example 28: the genus of every class of Δ = ±20, ±32.
-func TestGenusExample28(t *testing.T) {
+// The genus of every class of Δ = ±20, ±32.
+func TestGenusSmallDiscriminants(t *testing.T) {
 	cases := []struct {
 		D    int64
 		want map[string][]int
@@ -104,8 +104,8 @@ func TestGenusExample28(t *testing.T) {
 	}
 }
 
-// Example 29: the genus on C(−56): two classes per genus.
-func TestGenusExample29(t *testing.T) {
+// The genus on C(−56): two classes per genus, so not injective.
+func TestGenusDelta56(t *testing.T) {
 	cl, err := Classify(-56)
 	if err != nil {
 		t.Fatal(err)
@@ -129,9 +129,9 @@ func TestGenusExample29(t *testing.T) {
 	}
 }
 
-// Structural checks across both Section 11 tables:
-// #ambiguous = 2^(μ−1) = #genera (equations (3)-(5)), the principal class is
-// unique with all-+1 genus, and genus injectivity ⟺ H = 2^(μ−1).
+// Structural checks across both known-value tables:
+// #ambiguous = 2^(μ−1) = #genera, the principal class is unique with all-+1
+// genus, and genus injectivity ⟺ H = 2^(μ−1).
 func TestGenusStructureAgainstTables(t *testing.T) {
 	check := func(D int64, H int) {
 		cl, err := Classify(D)

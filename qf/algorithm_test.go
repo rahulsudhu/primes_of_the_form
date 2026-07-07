@@ -39,8 +39,8 @@ func mustRun(t *testing.T, n int64) *Result {
 	return res
 }
 
-// Exact expected outputs (paper Examples 40-44 and literature results
-// verified against Skenderi, REU 2018, Theorem 3.7 and Cox).
+// Exact expected outputs, verified against classical results collected in
+// the literature (e.g. Cox, "Primes of the Form x²+ny²").
 func TestRunKnownClassifications(t *testing.T) {
 	cases := []struct {
 		n       int64
@@ -51,22 +51,22 @@ func TestRunKnownClassifications(t *testing.T) {
 		{1, 4, []int64{1}, true}, // Fermat
 		{2, 8, []int64{1, 3}, true},
 		{3, 3, []int64{1}, true},
-		{5, 20, []int64{1, 9}, true}, // Example 41
+		{5, 20, []int64{1, 9}, true},
 		{6, 24, []int64{1, 7}, true},
 		{7, 7, []int64{1, 2, 4}, true},
-		{8, 8, []int64{1}, true}, // Example 43
+		{8, 8, []int64{1}, true},
 		{10, 40, []int64{1, 9, 11, 19}, true},
 		{13, 52, []int64{1, 9, 17, 25, 29, 49}, true},
-		{14, 56, []int64{1, 9, 15, 23, 25, 39}, false}, // Example 44
+		{14, 56, []int64{1, 9, 15, 23, 25, 39}, false}, // necessary only
 		{15, 15, []int64{1, 4}, true},
 		{21, 84, []int64{1, 25, 37}, true},
 		{22, 88, []int64{1, 9, 15, 23, 25, 31, 47, 49, 71, 81}, true},
 		{30, 120, []int64{1, 31, 49, 79}, true},
 		{-2, 8, []int64{1, 7}, true}, // x²−2y²
 		{-3, 12, []int64{1}, true},
-		{-5, 5, []int64{1, 4}, true}, // Example 40
+		{-5, 5, []int64{1, 4}, true}, // x²−5y²
 		{-7, 28, []int64{1, 9, 25}, true},
-		{-8, 8, []int64{1}, true}, // Example 42
+		{-8, 8, []int64{1}, true}, // x²−8y²
 	}
 	for _, c := range cases {
 		res := mustRun(t, c.n)
@@ -81,7 +81,7 @@ func TestRunKnownClassifications(t *testing.T) {
 }
 
 func TestRunSpecialPrimes(t *testing.T) {
-	// x²+5y²: represents 5 (= 0²+5·1²) but not 2 (Example 41).
+	// x²+5y²: represents 5 (= 0²+5·1²) but not 2.
 	res := mustRun(t, 5)
 	want := map[int64]bool{2: false, 5: true}
 	for _, sp := range res.SpecialPrimes {
@@ -89,7 +89,7 @@ func TestRunSpecialPrimes(t *testing.T) {
 			t.Errorf("n=5 special prime %d: represented=%v, want %v", sp.P, sp.Represented, want[sp.P])
 		}
 	}
-	// x²+14y²: represents neither 2 nor 7 (Example 44).
+	// x²+14y²: represents neither 2 nor 7.
 	res = mustRun(t, 14)
 	for _, sp := range res.SpecialPrimes {
 		if sp.Represented {

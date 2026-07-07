@@ -5,16 +5,16 @@ import (
 	"math/big"
 )
 
-// SpecialPrime records the fate of p = 2 or an odd prime p | Δ (Algorithm 39
-// step 4): such primes fall outside the congruence classification and are
-// checked directly on the topograph of f.
+// SpecialPrime records the fate of p = 2 or an odd prime p | Δ: such primes
+// fall outside the congruence classification and are checked directly on the
+// topograph of f.
 type SpecialPrime struct {
 	P           int64
 	Represented bool
 	Witness     Vec // valid when Represented
 }
 
-// Result is the full outcome of Algorithm 39 for f(x, y) = x² + n·y².
+// Result is the full outcome of Run for f(x, y) = x² + n·y².
 type Result struct {
 	N    int64
 	Form Form
@@ -30,8 +30,8 @@ type Result struct {
 	Count   *big.Int
 
 	// Exact ⟺ the genus map is injective (one class per genus), i.e. every
-	// primitive topograph of discriminant Δ has reflectional symmetry
-	// (Corollary 38). Otherwise the congruences are necessary only.
+	// primitive topograph of discriminant Δ has reflectional symmetry.
+	// Otherwise the congruences are necessary only.
 	Exact bool
 
 	SpecialPrimes []SpecialPrime
@@ -49,15 +49,22 @@ type Options struct {
 	Log        StepLogger
 }
 
-// Run executes Algorithm 39 for f(x, y) = x² + n·y², n any nonzero integer
-// with −n not a perfect square:
+// Run determines which primes are represented by f(x, y) = x² + n·y², for
+// any nonzero integer n with −n not a perfect square. The six steps (see the
+// package documentation for the full picture):
 //
-//  1. Δ = −4n, check Δ is not a perfect square.
-//  2. Classify primitive forms of discriminant Δ (wells or rivers).
-//  3. Check reflectional symmetry of all topographs (genus injectivity).
-//  4. Search the topograph of f for 2 and the primes dividing Δ.
-//  5. Compute the genus of f (principal: all +1).
-//  6. CRT the character conditions into congruence classes mod the conductor.
+//  1. Discriminant: Δ = −4n; reject perfect squares, whose forms factor.
+//  2. Classification: enumerate the classes of primitive forms of
+//     discriminant Δ — wells for Δ < 0, periodic rivers for Δ > 0.
+//  3. Exactness: the answer is a set of congruence classes exactly when the
+//     genus map is injective, H(Δ) = 2^(μ−1); otherwise those classes are
+//     necessary conditions only.
+//  4. Special primes: 2 and the primes dividing Δ are outside the congruence
+//     framework; decide each by an exact search of the topograph of f.
+//  5. Genus of f: the target character signature; (+1, ..., +1) since the
+//     principal form represents 1.
+//  6. Congruences: glue the per-character conditions with CRT into residues
+//     modulo the conductor.
 func Run(n int64, opts Options) (*Result, error) {
 	log := opts.Log
 	if log == nil {
@@ -77,15 +84,17 @@ func Run(n int64, opts Options) (*Result, error) {
 	f := Principal(n)
 	D := f.Discriminant() // −4n
 
-	// Step 1: non-square discriminant.
+	// Step 1: the discriminant must not be a perfect square — otherwise the
+	// form factors into linear pieces and represents primes only trivially.
 	if r, square := SquareRoot(D); square {
 		return nil, fmt.Errorf(
-			"x² + %d·y² = (x−%dy)(x+%dy) factors: Δ = %d is a perfect square, its topograph has lakes and Algorithm 39 does not apply",
+			"x² + %d·y² = (x−%dy)(x+%dy) factors: Δ = %d is a perfect square and its topograph has lakes, so the classification does not apply",
 			n, r/2, r/2, D)
 	}
 	log("step 1: f = %s has discriminant Δ = %d (not a perfect square) ✓", f, D)
 
-	// Step 2: classify primitive forms of discriminant Δ.
+	// Step 2: enumerate the finitely many classes of primitive forms of
+	// discriminant Δ; the count H(Δ) drives the exactness test below.
 	classification, err := Classify(D)
 	if err != nil {
 		return nil, err
@@ -101,12 +110,15 @@ func Run(n int64, opts Options) (*Result, error) {
 		return nil, fmt.Errorf("internal error: no principal class found for Δ = %d", D)
 	}
 
-	// Step 3: reflectional symmetry ⟺ genus injectivity.
+	// Step 3: congruences can only see the genus of a class, so they pin
+	// down f itself exactly when each genus holds a single class.
 	exact := classification.GenusInjective
 	log("step 3: %d of %d topographs reflection-symmetric; genera = 2^(μ−1) = %d; genus injective: %v",
 		classification.AmbiguousCount(), classification.H(), classification.Chars.NumGenera(), exact)
 
-	// Step 4: special primes 2 and p | Δ, searched on the topograph of f.
+	// Step 4: 2 and the primes dividing Δ are not covered by the congruence
+	// statement; each is decided by an exact topograph search (the regions
+	// with values ≤ p form a finite band around the well or river).
 	var specials []SpecialPrime
 	specialCandidates := []int64{2}
 	specialCandidates = append(specialCandidates, classification.Chars.OddPrimes...)
@@ -123,12 +135,13 @@ func Run(n int64, opts Options) (*Result, error) {
 		}
 	}
 
-	// Step 5: the genus of f. The principal form represents 1, so its
-	// signature is (+1, ..., +1).
+	// Step 5: the target genus. A represented odd prime p ∤ Δ must satisfy
+	// χ(p) = genus of f; since f(1, 0) = 1 the genus is (+1, ..., +1).
 	sig := classification.Chars.PrincipalSignature()
 	log("step 5: genus of f = χ(1) = (%s)  [principal genus]", SignatureString(sig))
 
-	// Step 6: CRT the character conditions into congruence classes.
+	// Step 6: convert the genus condition into explicit residues modulo the
+	// conductor via CRT over the per-character local conditions.
 	m, classes, count, err := classification.Chars.CongruenceClasses(sig, opts.MaxClasses)
 	if err != nil {
 		return nil, err

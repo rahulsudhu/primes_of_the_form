@@ -20,8 +20,8 @@ type Well struct {
 	Triple [3]int64
 }
 
-// NewWell builds the well for form (a, h, b) satisfying the Algorithm 15
-// constraints a ≥ h ≥ 0, b ≥ h.
+// NewWell builds the well read off from a form (a, h, b) with a ≥ h ≥ 0 and
+// b ≥ h, i.e. one whose starting edge is the well's minimal edge.
 func NewWell(f Form) Well {
 	return Well{
 		Form:   f,
@@ -32,9 +32,10 @@ func NewWell(f Form) Well {
 
 // Key returns a canonical identifier of the equivalence class.
 //
-// Two topographs are equivalent iff their wells differ by rotation and
-// translation (Algorithm 12): a simple well is a cyclic triple (mirror images
-// are *distinct* classes — Gauss's insight), a double well an unordered pair.
+// Two positive definite topographs are equivalent iff their wells differ by
+// rotation and translation, so a simple well is identified by its value
+// triple up to cyclic rotation only (mirror images are *distinct* classes),
+// and a double well by its unordered side pair.
 func (w Well) Key() string {
 	if w.Double {
 		a, b := w.Triple[0], w.Triple[1]
@@ -73,12 +74,13 @@ func minimalRotation(vals []int64) string {
 }
 
 // EnumerateWells classifies the primitive positive definite forms of
-// discriminant Δ < 0 (Algorithm 15, step 1): all wells with
+// discriminant Δ < 0. Evaluating Δ = h² − 4ab at a well's minimal edge forces
 //
 //	ab = (−Δ + h²)/4,   a ≥ h,  b ≥ h,  0 ≤ h ≤ sqrt(−Δ/3),
 //
-// deduplicated by canonical key (swapping a and b duplicates a class exactly
-// when h = 0, h = a, or h = b — the canonical key handles every case).
+// so candidate wells are read off the divisor lists of (−Δ + h²)/4 for each
+// admissible h. Swapping a and b can produce an equivalent well (exactly when
+// h = 0, h = a, or h = b); the canonical key deduplicates all such cases.
 // The result is sorted principal-class first, then by well values.
 func EnumerateWells(D int64) ([]Well, error) {
 	if D >= 0 {

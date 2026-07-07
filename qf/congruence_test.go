@@ -18,9 +18,8 @@ func principalClasses(t *testing.T, D int64) (int64, []int64) {
 	return m, classes
 }
 
-// Known exact classifications, from the paper (Examples 40-44) and the
-// literature (Cox, "Primes of the Form x²+ny²"; verified against
-// math.uchicago.edu/~may/REU2018/REUPapers/Skenderi.pdf Theorem 3.7).
+// Known classifications from the literature (classical results collected in
+// Cox, "Primes of the Form x²+ny²", and standard tables).
 func TestPrincipalCongruenceClasses(t *testing.T) {
 	cases := []struct {
 		D       int64 // discriminant of x² + ny² (D = −4n) or x² − ny² (D = 4n)
@@ -31,24 +30,24 @@ func TestPrincipalCongruenceClasses(t *testing.T) {
 		{-4, 4, []int64{1}, "x²+y²: Fermat"},
 		{-8, 8, []int64{1, 3}, "x²+2y²"},
 		{-12, 3, []int64{1}, "x²+3y²"},
-		{-20, 20, []int64{1, 9}, "x²+5y² (Example 41)"},
+		{-20, 20, []int64{1, 9}, "x²+5y²"},
 		{-24, 24, []int64{1, 7}, "x²+6y²"},
 		{-28, 7, []int64{1, 2, 4}, "x²+7y²"},
-		{-32, 8, []int64{1}, "x²+8y² (Example 43)"},
+		{-32, 8, []int64{1}, "x²+8y²"},
 		{-40, 40, []int64{1, 9, 11, 19}, "x²+10y²"},
 		{-52, 52, []int64{1, 9, 17, 25, 29, 49}, "x²+13y²"},
-		{-56, 56, []int64{1, 9, 15, 23, 25, 39}, "x²+14y² (Example 44, necessary only)"},
+		{-56, 56, []int64{1, 9, 15, 23, 25, 39}, "x²+14y² (necessary only)"},
 		// Literature states x²+15y² as p ≡ 1,19,31,49 (mod 60); Δ=−60 ≡ 4 (mod 16)
 		// has no 2-adic character, so the minimal statement is mod 15 (see
 		// TestModulusIsMinimal below for the equivalence).
 		{-60, 15, []int64{1, 4}, "x²+15y²"},
 		{-84, 84, []int64{1, 25, 37}, "x²+21y²"},
 		{-120, 120, []int64{1, 31, 49, 79}, "x²+30y²"},
-		{20, 5, []int64{1, 4}, "x²−5y² (Example 40)"},
+		{20, 5, []int64{1, 4}, "x²−5y²"},
 		{8, 8, []int64{1, 7}, "x²−2y²"},
 		{12, 12, []int64{1}, "x²−3y²"},
 		{28, 28, []int64{1, 9, 25}, "x²−7y²"},
-		{32, 8, []int64{1}, "x²−8y² (Example 42)"},
+		{32, 8, []int64{1}, "x²−8y²"},
 	}
 	for _, c := range cases {
 		m, classes := principalClasses(t, c.D)
@@ -59,7 +58,7 @@ func TestPrincipalCongruenceClasses(t *testing.T) {
 	}
 }
 
-// The non-principal genus of Δ = −56 (Example 44).
+// The non-principal genus of Δ = −56.
 func TestNonPrincipalCongruenceClasses(t *testing.T) {
 	cs := mustChars(t, -56)
 	m, classes, _, err := cs.CongruenceClasses([]int{-1, -1}, 0)

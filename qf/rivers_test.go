@@ -2,7 +2,7 @@ package qf
 
 import "testing"
 
-// riverTable transcribes the paper's Section 11 table for 5 ≤ Δ ≤ 329:
+// riverTable lists known data for non-square discriminants 5 ≤ Δ ≤ 329:
 // n = number of primitive river segments, H = class number.
 var riverTable = map[int64]struct{ n, h int }{
 	5: {2, 1}, 8: {4, 1}, 12: {6, 2}, 13: {6, 1}, 17: {10, 1},
@@ -37,8 +37,8 @@ var riverTable = map[int64]struct{ n, h int }{
 	328: {88, 4}, 329: {108, 2},
 }
 
-// Example 16: the Δ = 20 principal river has period 8 and contains (1, 0, −5).
-func TestFollowRiverExample16(t *testing.T) {
+// The Δ = 20 principal river has period 8 and contains (1, 0, −5).
+func TestFollowRiverDelta20(t *testing.T) {
 	cycle := Follow(Segment{A: 1, H: 0, B: -5})
 	if len(cycle.Segments) != 8 {
 		t.Fatalf("Δ=20 principal river period = %d, want 8", len(cycle.Segments))
@@ -50,9 +50,9 @@ func TestFollowRiverExample16(t *testing.T) {
 	}
 }
 
-// Example 17: Δ = 32 splits into rivers of x²−8y², 2x²−4y² (imprimitive),
-// and 8x²−y². Primitive classification keeps two.
-func TestRiverCyclesExample17(t *testing.T) {
+// Δ = 32 splits into rivers of x²−8y², 2x²−4y² (imprimitive), and 8x²−y².
+// Primitive classification keeps two.
+func TestRiverCyclesDelta32(t *testing.T) {
 	cycles, err := RiverCycles(32)
 	if err != nil {
 		t.Fatal(err)
@@ -71,9 +71,8 @@ func TestRiverCyclesExample17(t *testing.T) {
 	}
 }
 
-// Example 13 / Section 3 exercise 2: of the Δ = 221 forms, 5x²+xy−11y² and
-// 11x²−xy−5y² are inequivalent (mirror classes), while each is equivalent to
-// the mirror-of-the-other.
+// Of the Δ = 221 forms, 5x²+xy−11y² and 11x²−xy−5y² are inequivalent
+// (mirror classes), while each is equivalent to the mirror-of-the-other.
 func TestRiverEquivalenceDelta221(t *testing.T) {
 	f1 := Follow(Segment{5, 1, -11})
 	f2 := Follow(Segment{11, -1, -5})
@@ -90,8 +89,8 @@ func TestRiverEquivalenceDelta221(t *testing.T) {
 	}
 }
 
-// Full Section 11 positive table: primitive segment counts and class numbers.
-func TestRiverTableAgainstPaper(t *testing.T) {
+// Known segment counts and class numbers for all tabulated discriminants.
+func TestRiverTableKnownValues(t *testing.T) {
 	for D, want := range riverTable {
 		segments, err := EnumerateRiverSegments(D)
 		if err != nil {

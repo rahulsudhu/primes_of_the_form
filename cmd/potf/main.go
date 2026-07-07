@@ -1,7 +1,5 @@
 // Command potf ("primes of the form") determines which primes are
-// represented by x² + n·y², implementing Algorithm 39 of the Quadratic Forms
-// notes (https://math.berkeley.edu/~tb65536/QuadraticForms.pdf) on top of
-// Conway's topograph.
+// represented by x² + n·y², via genus theory on Conway's topograph.
 //
 // Usage:
 //

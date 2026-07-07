@@ -6,7 +6,8 @@ import (
 )
 
 // Form is the binary integral quadratic form  A·x² + H·xy + B·y².
-// The letter H matches the paper, where h labels topograph edges.
+// On the topograph, A = f(1,0) and B = f(0,1) are neighboring region values
+// and H labels the edge between them.
 type Form struct {
 	A, H, B int64
 }
@@ -33,7 +34,7 @@ func (f Form) Mirror() Form {
 	return Form{A: f.A, H: -f.H, B: f.B}
 }
 
-// String renders the form the way the paper writes it, e.g. "2x² + 2xy + 3y²".
+// String renders the form in standard notation, e.g. "2x² + 2xy + 3y²".
 func (f Form) String() string {
 	var parts []string
 	appendTerm := func(coef int64, variable string) {

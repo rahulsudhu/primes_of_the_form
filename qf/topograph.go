@@ -5,7 +5,7 @@ import (
 	"math/big"
 )
 
-// This file implements Algorithm 39 step 4: "Search the topograph of f".
+// Exact representation testing by searching the topograph.
 //
 // Values on a topograph strictly increase as you walk away from the well
 // (Δ < 0) or away from the river on the positive side (Δ > 0) — the climbing

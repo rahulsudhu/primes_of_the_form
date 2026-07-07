@@ -6,7 +6,8 @@ import (
 )
 
 // TwoAdicKind names the 2-adic part of the genus character system
-// χ : (Z/ΔZ)× → {±1}^μ, per the Section 9 table.
+// χ : (Z/ΔZ)× → {±1}^μ. Which of χ₋₁, χ₂, χ₋₂ apply is determined by
+// Δ mod 16 and mod 32 (χ₋₂ = χ₋₁·χ₂ is omitted when both already appear).
 type TwoAdicKind int
 
 const (
@@ -164,7 +165,8 @@ func (cs *CharacterSystem) PrincipalSignature() []int {
 	return sig
 }
 
-// NumGenera returns 2^(μ−1) (Theorem 37 / equation (5)).
+// NumGenera returns 2^(μ−1): the image of the genus map inside {±1}^μ always
+// has exactly this size (it is index 2, cut out by the condition (Δ/q) = 1).
 func (cs *CharacterSystem) NumGenera() int {
 	return 1 << (cs.Mu - 1)
 }

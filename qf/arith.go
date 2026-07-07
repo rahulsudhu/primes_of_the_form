@@ -1,7 +1,7 @@
-// Package qf classifies binary integral quadratic forms via Conway's
-// topograph and determines which primes they represent, following
-// "Quadratic Forms" (T. Browning's Berkeley notes), Section 10.
 package qf
+
+// Integer and modular arithmetic: integer square roots, primality testing,
+// factorization, divisor enumeration, Legendre symbols, and CRT gluing.
 
 import (
 	"math/bits"

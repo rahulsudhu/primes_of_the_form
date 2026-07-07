@@ -13,14 +13,16 @@ type Class struct {
 	Principal bool        // represents 1 (the identity of C(Δ))
 }
 
-// Classification is the outcome of Algorithm 15 + genus theory for one Δ.
+// Classification is the classified class group of one discriminant, with
+// genus data attached to each class.
 type Classification struct {
 	D       int64
 	Chars   *CharacterSystem
 	Classes []Class
-	// GenusInjective reports whether ψ : C(Δ) → {±1}^μ is injective, i.e.
-	// H(Δ) = 2^(μ−1). By Corollary 38 this is equivalent to every primitive
-	// topograph having reflectional symmetry.
+	// GenusInjective reports whether the genus map is injective, i.e. one
+	// class per genus: H(Δ) = 2^(μ−1). This is equivalent to every primitive
+	// topograph of discriminant Δ having reflectional symmetry, and it is
+	// what makes genus congruence conditions exact rather than necessary.
 	GenusInjective bool
 }
 
@@ -36,8 +38,9 @@ func (c *Classification) PrincipalClass() *Class {
 	return nil
 }
 
-// AmbiguousCount returns the number of reflection-symmetric classes; by
-// Section 7 it always equals 2^(μ−1).
+// AmbiguousCount returns the number of reflection-symmetric classes, which
+// always equals the number of genera 2^(μ−1) (a class equals its own inverse
+// exactly when its topograph is mirror-symmetric).
 func (c *Classification) AmbiguousCount() int {
 	n := 0
 	for _, cl := range c.Classes {
@@ -48,8 +51,9 @@ func (c *Classification) AmbiguousCount() int {
 	return n
 }
 
-// Classify runs Algorithm 15 on a non-square discriminant Δ and decorates
-// each class with its genus character signature.
+// Classify enumerates the equivalence classes of primitive forms of a
+// non-square discriminant Δ (wells for Δ < 0, river cycles for Δ > 0) and
+// decorates each class with its genus character signature.
 func Classify(D int64) (*Classification, error) {
 	chars, err := NewCharacterSystem(D)
 	if err != nil {
@@ -113,10 +117,10 @@ func Classify(D int64) (*Classification, error) {
 }
 
 // RepresentedCoprimeValue finds a positive value q = f(x, y) with primitive
-// (x, y) and gcd(q, Δ) = 1, used to read off the genus of the class of f
-// (Section 9, property 2 of χ). Small primitive vectors are scanned in
-// expanding shells; a coprime positive value always exists on a primitive
-// topograph and in practice appears within a tiny radius.
+// (x, y) and gcd(q, Δ) = 1; the character signature of any such q is the
+// genus of the class of f. Small primitive vectors are scanned in expanding
+// shells — a coprime positive value always exists on a primitive topograph
+// and in practice appears within a tiny radius.
 func RepresentedCoprimeValue(f Form, D int64) (int64, error) {
 	for radius := int64(1); radius <= 64; radius *= 2 {
 		for x := int64(0); x <= radius; x++ {

@@ -19,7 +19,7 @@ type Constraint struct {
 // Rather than sweeping every residue modulo m, each character contributes a
 // local constraint on its own conductor (mod 4/8 for the 2-adic characters,
 // quadratic (non-)residues mod p for χ_p) and the locals are glued with the
-// Chinese Remainder Theorem — Algorithm 39 step 6.
+// Chinese Remainder Theorem.
 //
 // Count is always the exact number of classes l. Classes is nil when
 // l > maxClasses (pass maxClasses <= 0 for no limit); this keeps huge

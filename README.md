@@ -45,10 +45,23 @@ The CLI narrates all six algorithm steps and draws the relevant topograph featur
                 5
 
   class 1: x² - 5y²   (river, Δ = 20)
-     +bank                          1                       |   4    |   5    |   4     |
-     river  >—(-4)——(-2)——(0)——(2)——(4)——(2)——(0)——(-2)—> (repeats)
-     -bank       -1    |   -4    |  -5    |  -4    |                -1
+     +bank               1                       4    |   5    |  4
+     river  >——(-4)————(-2)—————(0)———  ···  ———(2)——————(0)—————(-2)——> (repeats)
+     -bank      -1   |  -4   |  -5                       -1
+
+      segments of one period:
+           #       a       h       b
+           1       1      -4      -1
+           2       1      -2      -4
+           3       1       0      -5
+           ⋮       ⋮       ⋮       ⋮
+           6       4       2      -1
+           7       5       0      -1
+           8       4      -2      -1
 ```
+
+River drawings show the first and last three segments of the period; the full
+`(a, h, b)` data accompanies them as a table (also elided for long periods).
 
 ## How it works (Algorithm 39)
 

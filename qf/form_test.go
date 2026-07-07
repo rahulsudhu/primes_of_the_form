@@ -7,13 +7,13 @@ func TestDiscriminant(t *testing.T) {
 		f    Form
 		want int64
 	}{
-		{Form{1, 0, 5}, -20},   // x²+5y²
-		{Form{2, 2, 3}, -20},   // 2x²+2xy+3y²
-		{Form{1, -2, 3}, -8},   // Example 8
-		{Form{1, 0, -5}, 20},   // x²−5y²
-		{Form{5, 1, -11}, 221}, // Example 13
-		{Form{1, -1, -1}, 5},   // Example 2
-		{Form{4, 1, 12}, -191}, // Example 25
+		{Form{1, 0, 5}, -20}, // x²+5y²
+		{Form{2, 2, 3}, -20}, // 2x²+2xy+3y²
+		{Form{1, -2, 3}, -8},
+		{Form{1, 0, -5}, 20}, // x²−5y²
+		{Form{5, 1, -11}, 221},
+		{Form{1, -1, -1}, 5},
+		{Form{4, 1, 12}, -191},
 		{Form{Principal(14).A, 0, 14}, -56},
 	}
 	for _, c := range cases {
@@ -24,7 +24,7 @@ func TestDiscriminant(t *testing.T) {
 }
 
 func TestEval(t *testing.T) {
-	f := Form{1, -1, -1} // Example 2: f(1,0)=1, f(0,1)=−1, f(1,1)=−1, f(1,−1)=1
+	f := Form{1, -1, -1} // f(1,0)=1, f(0,1)=−1, f(1,1)=−1, f(1,−1)=1
 	cases := []struct{ x, y, want int64 }{
 		{1, 0, 1}, {0, 1, -1}, {1, 1, -1}, {1, -1, 1},
 	}

@@ -2,9 +2,8 @@ package qf
 
 import "testing"
 
-// classNumbersNegative transcribes the paper's Section 11 table of class
-// groups for −300 ≤ Δ ≤ −3: H(Δ) = number of primitive positive definite
-// classes.
+// classNumbersNegative lists the known class numbers H(Δ) — the number of
+// primitive positive definite classes — for −300 ≤ Δ ≤ −3.
 var classNumbersNegative = map[int64]int{
 	-3: 1, -4: 1, -7: 1, -8: 1, -11: 1, -12: 1, -15: 2, -16: 1, -19: 1, -20: 2,
 	-23: 3, -24: 2, -27: 1, -28: 1, -31: 3, -32: 2, -35: 2, -36: 2, -39: 4, -40: 2,
@@ -36,8 +35,8 @@ func wellForms(t *testing.T, D int64) map[string]bool {
 	return forms
 }
 
-// Example 18: Δ = −20 has exactly x²+5y² and 2x²+2xy+3y².
-func TestEnumerateWellsExample18(t *testing.T) {
+// Δ = −20 has exactly the classes x²+5y² and 2x²+2xy+3y².
+func TestWellsDelta20(t *testing.T) {
 	forms := wellForms(t, -20)
 	want := []string{"x² + 5y²", "2x² + 2xy + 3y²"}
 	if len(forms) != len(want) {
@@ -50,8 +49,8 @@ func TestEnumerateWellsExample18(t *testing.T) {
 	}
 }
 
-// Example 19: Δ = −32 has x²+8y² and 3x²+2xy+3y² (2x²+4y² is imprimitive).
-func TestEnumerateWellsExample19(t *testing.T) {
+// Δ = −32 has x²+8y² and 3x²+2xy+3y² (2x²+4y² is imprimitive and excluded).
+func TestWellsDelta32(t *testing.T) {
 	forms := wellForms(t, -32)
 	want := []string{"x² + 8y²", "3x² + 2xy + 3y²"}
 	if len(forms) != len(want) {
@@ -64,9 +63,9 @@ func TestEnumerateWellsExample19(t *testing.T) {
 	}
 }
 
-// Example 26: Δ = −188 has exactly 5 classes; the mirror pairs
-// (3,2,16)/(16,2,3) and (7,6,8)/(8,6,7) are inequivalent.
-func TestEnumerateWellsExample26(t *testing.T) {
+// Δ = −188 has exactly 5 classes; the mirror pairs (3,2,16)/(16,2,3) and
+// (7,6,8)/(8,6,7) are inequivalent and must all be kept.
+func TestWellsDelta188(t *testing.T) {
 	forms := wellForms(t, -188)
 	want := []string{
 		"x² + 47y²",
@@ -85,8 +84,8 @@ func TestEnumerateWellsExample26(t *testing.T) {
 	}
 }
 
-// Example 29: Δ = −56 has 4 classes.
-func TestEnumerateWellsExample29(t *testing.T) {
+// Δ = −56 has 4 classes.
+func TestWellsDelta56(t *testing.T) {
 	forms := wellForms(t, -56)
 	want := []string{"x² + 14y²", "2x² + 7y²", "3x² + 2xy + 5y²", "5x² + 2xy + 3y²"}
 	for _, f := range want {
@@ -99,8 +98,8 @@ func TestEnumerateWellsExample29(t *testing.T) {
 	}
 }
 
-// The full table from Section 11.
-func TestClassNumbersAgainstPaperTable(t *testing.T) {
+// Every known class number must be reproduced by the well enumeration.
+func TestWellClassNumbersKnownValues(t *testing.T) {
 	for D, want := range classNumbersNegative {
 		wells, err := EnumerateWells(D)
 		if err != nil {
@@ -112,10 +111,8 @@ func TestClassNumbersAgainstPaperTable(t *testing.T) {
 	}
 }
 
-// Exercise after Example 11 / Section 3 exercise 1: of the discriminant −68
-// forms, x²+4xy+21y² (≡ double well {1,17}) and 2x²+10xy+21y² are reflectionally
-// symmetric; 3x²+14xy+22y² is not. We verify ambiguity structurally: Δ=−68 has
-// H=4 with exactly 2 ambiguous classes.
+// Δ = −68 has H = 4 with exactly 2 reflection-symmetric classes (the double
+// well and one simple well with a repeated value).
 func TestWellAmbiguity(t *testing.T) {
 	wells, _ := EnumerateWells(-68)
 	ambiguous := 0
@@ -128,8 +125,8 @@ func TestWellAmbiguity(t *testing.T) {
 		t.Errorf("Δ=−68: H=%d ambiguous=%d, want H=4 ambiguous=2", len(wells), ambiguous)
 	}
 
-	// Example 44: 3x²+2xy+5y² of Δ=−56 lacks reflectional symmetry,
-	// while the double wells x²+14y² and 2x²+7y² have it.
+	// For Δ = −56 exactly the double wells x²+14y² and 2x²+7y² are
+	// symmetric; the simple wells 3x²+2xy+5y² and its mirror are not.
 	for _, w := range mustWells(t, -56) {
 		wantAmbiguous := w.Double
 		if w.Ambiguous() != wantAmbiguous {

@@ -8,9 +8,13 @@ import (
 
 // A Segment is one edge of a river, oriented downstream: the region on one
 // side has positive value A, the other negative value B, and the edge label
-// (in the downstream direction) is H. Constraints (2) of the paper:
+// (in the downstream direction) is H. Evaluating Δ = H² − 4AB across a river
+// edge forces
 //
-//	A·(−B) = (Δ − H²)/4,   A > 0,  B < 0,  |H| < sqrt(Δ).
+//	A·(−B) = (Δ − H²)/4,   A > 0,  B < 0,  |H| < sqrt(Δ),
+//
+// so a given discriminant admits only finitely many segments — which is why
+// every river is periodic.
 type Segment struct {
 	A, H, B int64
 }
@@ -41,8 +45,9 @@ func (s Segment) Next() Segment {
 }
 
 // A RiverCycle is one period of a periodic river: the finitely many segments
-// visited before the sequence repeats. It represents one equivalence class of
-// indefinite forms (Algorithm 15, step 2).
+// visited before the sequence repeats. Each cycle is one equivalence class
+// of indefinite forms, since the river is the unique invariant feature of an
+// indefinite topograph.
 type RiverCycle struct {
 	Segments []Segment
 }
@@ -109,7 +114,7 @@ func segmentLess(a, b Segment) bool {
 		return h
 	}
 	if absH(a.H) != absH(b.H) {
-		return absH(a.H) < absH(b.H) // the paper's reps have minimal |h|, e.g. 8x²−y²
+		return absH(a.H) < absH(b.H) // minimal |h| keeps diagonal reps like 8x²−y²
 	}
 	if a.A != b.A {
 		return a.A < b.A
@@ -121,8 +126,8 @@ func segmentLess(a, b Segment) bool {
 }
 
 // EnumerateRiverSegments lists every primitive oriented river segment of
-// non-square discriminant Δ > 0. The count matches column n of the paper's
-// Section 11 table.
+// non-square discriminant Δ > 0, from the divisor lists of (Δ − h²)/4 for
+// each admissible h.
 func EnumerateRiverSegments(D int64) ([]Segment, error) {
 	if D <= 0 {
 		return nil, fmt.Errorf("EnumerateRiverSegments needs Δ > 0, got %d", D)
