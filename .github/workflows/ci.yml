@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go vet ./...
+      - run: go test ./...
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npx tsc -b
+      - run: npm run build
+
+  # The real deliverable: UI + server compose into one binary that answers.
+  integration:
+    runs-on: ubuntu-latest
+    needs: [go, web]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: make build
+      - name: smoke test
+        run: |
+          ./bin/potf-server &
+          for i in $(seq 1 50); do
+            curl -fsS localhost:8080/api/v1/healthz && break
+            sleep 0.2
+          done
+          body=$(curl -fsS 'localhost:8080/api/v1/classify?n=5')
+          echo "$body" | grep -q '"modulus":20'
+          echo "$body" | grep -q '"exact":true'
+          curl -fsS localhost:8080/ | grep -qi '<!doctype html'
