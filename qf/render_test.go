@@ -32,7 +32,7 @@ func TestRenderWell(t *testing.T) {
 func TestRenderRiverShort(t *testing.T) {
 	cycle := Follow(Segment{1, 0, -2}) // Δ = 8, period 4
 	out := cycle.Render()
-	for _, want := range []string{"+bank", "river", "-bank", "period 4", "-2", "(repeats)", "segments of one period"} {
+	for _, want := range []string{"+bank", "river", "-bank", "period: 4", "-2", "(repeats)", "segments of one period"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("river render missing %q:\n%s", want, out)
 		}
