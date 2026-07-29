@@ -1,6 +1,13 @@
 .local/
 */**/*.DS_Store
 **/potf
+bin/
+node_modules/
+
+# Frontend build output (embedded into the Go binary; rebuilt by `make ui`).
+# Keep the placeholder so `go build ./...` works from a fresh clone.
+internal/ui/dist/*
+!internal/ui/dist/.gitkeep
 
 # If you prefer the allow list template instead of the deny list, see community template:
 # https://github.com/github/gitignore/blob/main/community/Golang/Go.AllowList.gitignore

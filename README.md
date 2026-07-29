@@ -34,6 +34,19 @@ $ go run ./cmd/potf 1848      # the largest known idoneal number
 Flags: `-quiet` (result only), `-no-topo` (skip drawings),
 `-max-classes N` (cap on enumerated residues; the exact count `l` is always printed).
 
+## Web app
+
+The same engine is served as a web app — a Go server with a JSON API and an
+embedded React UI, shipped as a single binary:
+
+```console
+$ make run        # builds web/ into the binary, serves http://localhost:8080
+$ curl 'localhost:8080/api/v1/classify?n=5'
+```
+
+See [docs/webapp.md](docs/webapp.md) for the API, the architecture, and how it
+was built and verified.
+
 The CLI narrates all six algorithm steps and draws the relevant topograph features:
 
 ```
@@ -102,6 +115,8 @@ River drawings show the first and last three segments of the period; the full
 | `qf/render.go` | ASCII topographs |
 | `qf/algorithm.go` | the Algorithm 39 orchestrator |
 | `cmd/potf` | CLI |
+| `cmd/potf-server`, `internal/server` | web server: JSON API + embedded UI |
+| `web/` | React + Vite frontend |
 
 ## Testing
 
