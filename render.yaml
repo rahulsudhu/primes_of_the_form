@@ -1,0 +1,10 @@
+# Render Blueprint: deploys the potf web app as a Docker web service at
+# https://primes-of-the-form.onrender.com (from the Dockerfile in this repo).
+# One-time setup: Render Dashboard -> New -> Blueprint -> pick this repo.
+services:
+  - type: web
+    name: primes-of-the-form
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/v1/healthz
+    autoDeploy: true
