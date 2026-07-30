@@ -27,7 +27,14 @@ import (
 )
 
 func main() {
-	addr := flag.String("addr", ":8080", "listen address")
+	// PaaS hosts (Render, Railway, Cloud Run, …) assign the listen port via
+	// the PORT environment variable; -addr still wins when given explicitly.
+	defaultAddr := ":8080"
+	if port := os.Getenv("PORT"); port != "" {
+		defaultAddr = ":" + port
+	}
+
+	addr := flag.String("addr", defaultAddr, "listen address (default honors $PORT)")
 	computeBudget := flag.Duration("compute-budget", 10*time.Second, "per-request classification time limit")
 	maxClasses := flag.Int64("max-classes", 512, "default cap on enumerated congruence classes per request")
 	flag.Parse()

@@ -47,6 +47,16 @@ $ curl 'localhost:8080/api/v1/classify?n=5'
 See [docs/webapp.md](docs/webapp.md) for the API, the architecture, and how it
 was built and verified.
 
+### Deploying
+
+The repo ships a multi-stage `Dockerfile` (UI build → Go build → distroless,
+~10 MB image) and a `render.yaml` blueprint. The server listens on `$PORT`
+when a platform sets it, so any Docker host works. For
+[Render](https://render.com): Dashboard → **New → Blueprint** → select this
+repo, and the app goes live at
+`https://primes-of-the-form.onrender.com` with auto-deploy on every push to
+`main` (health-checked at `/api/v1/healthz`).
+
 The CLI narrates all six algorithm steps and draws the relevant topograph features:
 
 ```
