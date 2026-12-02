@@ -1,41 +1,19 @@
-// Types mirror internal/server ClassifyResponse.
+import type { AnalyzeResponse } from "./types";
 
-export interface ClassInfo {
-  form: string
-  genus: string
-  ambiguous: boolean
-  principal: boolean
-  topograph: string
-}
-
-export interface SpecialPrime {
-  p: number
-  represented: boolean
-  witness?: string
-}
-
-export interface Classification {
-  n: number
-  form: string
-  discriminant: number
-  steps: string[]
-  classNumber: number
-  genera: number
-  mu: number
-  characters: string[]
-  classes: ClassInfo[]
-  specialPrimes: SpecialPrime[]
-  modulus: number
-  residues: number[] | null
-  count: string
-  exact: boolean
-}
-
-export async function classify(n: string, signal: AbortSignal): Promise<Classification> {
-  const res = await fetch(`/api/v1/classify?n=${encodeURIComponent(n)}`, { signal })
-  const body = await res.json().catch(() => null)
-  if (!res.ok) {
-    throw new Error(body?.error ?? `request failed with status ${res.status}`)
+export async function analyzeTopograph(
+  n: number,
+  graphDepth: number,
+  signal?: AbortSignal,
+): Promise<AnalyzeResponse> {
+  const response = await fetch("/api/v1/analyze", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ n, maxClasses: 512, graphDepth }),
+    signal,
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data?.error?.message ?? "The analysis could not be completed.");
   }
-  return body as Classification
+  return data as AnalyzeResponse;
 }

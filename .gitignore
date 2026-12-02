@@ -4,10 +4,9 @@
 bin/
 node_modules/
 
-# Frontend build output (embedded into the Go binary; rebuilt by `make ui`).
-# Keep the placeholder so `go build ./...` works from a fresh clone.
-internal/ui/dist/*
-!internal/ui/dist/.gitkeep
+# Frontend hashed assets (embedded into the Go binary; rebuilt by `make ui`).
+# index.html under cmd/potf-server/static is committed so go:embed always has a file.
+cmd/potf-server/static/assets/
 
 # If you prefer the allow list template instead of the deny list, see community template:
 # https://github.com/github/gitignore/blob/main/community/Golang/Go.AllowList.gitignore
@@ -30,7 +29,10 @@ profile.cov
 
 # Dependency directories (remove the comment below to include it)
 # vendor/
-
+web/node_modules/
+web/test-results/
+web/playwright-report/
+web/*.tsbuildinfo
 # Go workspace file
 go.work
 go.work.sum

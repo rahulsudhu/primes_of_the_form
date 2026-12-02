@@ -17,6 +17,74 @@ individually by searching the topograph of the form itself.
 
 Negative `n` works too and classifies `x² − |n|·y²` via periodic rivers.
 
+## Interactive web explorer
+
+The repository also includes **Topograph Atlas**, a responsive web application
+that displays every algorithm step and lets you pan, zoom, select, and inspect
+the regions and edges of wells, periodic rivers, and factorable lake
+topographs. Exact residue classifications are green, necessary-only results are
+amber, and square-discriminant lake cases are explicitly marked not applicable.
+
+Build the TypeScript application into the Go binary's embedded assets, then
+start the local HTTP server:
+
+```console
+$ cd web
+$ npm install
+$ npm run build
+$ cd ..
+$ go run ./cmd/potf-server
+```
+
+Open <http://127.0.0.1:8080>. During frontend development, run the Go server
+and `npm run dev` in separate terminals; Vite proxies `/api` to port 8080.
+`make build` / `make run` produce the same embedded binary.
+
+### Deploy on Render
+
+This repo includes a multi-stage `Dockerfile` and `render.yaml`. Create a Web
+Service from the Blueprint (or point Render at the Dockerfile). The container
+listens on `0.0.0.0:$PORT` and exposes `GET /api/v1/health` for health checks.
+
+The development server intentionally uses HTTP. For internet deployment,
+terminate HTTPS at a maintained reverse proxy or load balancer, redirect HTTP
+to HTTPS, enable HSTS, and require TLS 1.3. The API handler is transport-neutral,
+so this does not change application routes or response formats.
+
+### JSON API
+
+`POST /api/v1/analyze` accepts an integer and bounded rendering options:
+
+```console
+$ curl -s http://127.0.0.1:8080/api/v1/analyze \
+    -H 'Content-Type: application/json' \
+    -d '{"n":-5,"maxClasses":512,"graphDepth":3}'
+```
+
+The versioned response contains the input form and discriminant, all ordered
+algorithm steps, every form class and genus signature, special-prime witnesses,
+local character constraints, CRT output, and a final status:
+
+- `exact`: the listed residues are necessary and sufficient;
+- `necessary_only`: the residues select the genus but not a unique form class;
+- `not_applicable`: the square-discriminant form factors and has lakes.
+
+Counts and graph vector coordinates are decimal strings to remain exact in
+JavaScript. Congruence residue enumeration is capped while the exact count is
+always returned. API errors use a stable `{ "error": { "code", "message",
+"details" } }` envelope. `GET /api/v1/health` is available for health checks.
+
+### Graph format
+
+Each class carries a bounded, deterministic graph patch with normalized
+`nodes`, `edges`, and feature ID lists. A node is a topograph region and
+contains its stable lax-vector ID, exact vector coordinates, represented value,
+sign, depth, tags, and an initial position. An edge contains source/target IDs,
+the polar bilinear label, and semantic tags such as `river` or `shore`.
+`features` references well regions, ordered river edges, lake regions, shores,
+and frontier regions without duplicating objects. Increase `graphDepth` from 1
+through 8 to explore a larger finite patch of the infinite topograph.
+
 ## Usage
 
 ```console
@@ -33,19 +101,6 @@ $ go run ./cmd/potf 1848      # the largest known idoneal number
 
 Flags: `-quiet` (result only), `-no-topo` (skip drawings),
 `-max-classes N` (cap on enumerated residues; the exact count `l` is always printed).
-
-## Web app
-
-The same engine is served as a web app — a Go server with a JSON API and an
-embedded React UI, shipped as a single binary:
-
-```console
-$ make run        # builds web/ into the binary, serves http://localhost:8080
-$ curl 'localhost:8080/api/v1/classify?n=5'
-```
-
-See [docs/webapp.md](docs/webapp.md) for the API, the architecture, and how it
-was built and verified.
 
 The CLI narrates all six algorithm steps and draws the relevant topograph features:
 
@@ -112,16 +167,21 @@ River drawings show the first and last three segments of the period; the full
 | `qf/characters.go` | genus characters `χ₋₁, χ₂, χ₋₂, χ_p`; μ; conductor |
 | `qf/congruence.go` | local constraints + CRT combination |
 | `qf/topograph.go` | topograph value search (well descent, river band walk) |
+| `qf/topograph_graph.go` | normalized bounded graph patches for wells, rivers, and lakes |
+| `qf/analysis.go` | structured algorithm trace and lake factorization details |
 | `qf/render.go` | ASCII topographs |
 | `qf/algorithm.go` | the Algorithm 39 orchestrator |
 | `cmd/potf` | CLI |
-| `cmd/potf-server`, `internal/server` | web server: JSON API + embedded UI |
-| `web/` | React + Vite frontend |
+| `internal/api` | versioned JSON response and HTTP handlers |
+| `cmd/potf-server` | HTTP server with embedded production frontend |
+| `web` | React, TypeScript, Vite, and Cytoscape.js explorer |
 
 ## Testing
 
 ```console
 $ go test ./...
+$ cd web && npm test && npm run typecheck && npm run build
+$ npm run test:e2e
 ```
 
 The suite checks every step against the paper: the worked examples (Δ = ±20, ±32, −56,

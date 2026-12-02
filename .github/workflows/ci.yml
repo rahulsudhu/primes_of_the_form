@@ -29,8 +29,8 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
-      - run: npm run lint
-      - run: npx tsc -b
+      - run: npm test
+      - run: npm run typecheck
       - run: npm run build
 
   # The real deliverable: UI + server compose into one binary that answers.
@@ -50,12 +50,15 @@ jobs:
       - run: make build
       - name: smoke test
         run: |
-          ./bin/potf-server &
+          PORT=8080 ./bin/potf-server &
           for i in $(seq 1 50); do
-            curl -fsS localhost:8080/api/v1/healthz && break
+            curl -fsS localhost:8080/api/v1/health && break
             sleep 0.2
           done
-          body=$(curl -fsS 'localhost:8080/api/v1/classify?n=5')
+          body=$(curl -fsS localhost:8080/api/v1/analyze \
+            -H 'Content-Type: application/json' \
+            -d '{"n":5,"maxClasses":512,"graphDepth":3}')
+          echo "$body" | grep -q '"apiVersion":"v1"'
+          echo "$body" | grep -q '"status":"exact"'
           echo "$body" | grep -q '"modulus":20'
-          echo "$body" | grep -q '"exact":true'
           curl -fsS localhost:8080/ | grep -qi '<!doctype html'

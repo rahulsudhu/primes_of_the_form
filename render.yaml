@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: potf-topograph-atlas
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: PORT
+        value: "8080"

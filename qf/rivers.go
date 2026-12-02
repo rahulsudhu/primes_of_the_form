@@ -16,7 +16,9 @@ import (
 // so a given discriminant admits only finitely many segments — which is why
 // every river is periodic.
 type Segment struct {
-	A, H, B int64
+	A int64 `json:"a"`
+	H int64 `json:"h"`
+	B int64 `json:"b"`
 }
 
 // Form converts the segment to its quadratic form.

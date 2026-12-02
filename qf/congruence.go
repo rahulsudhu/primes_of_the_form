@@ -8,8 +8,27 @@ import (
 
 // Constraint is a local congruence condition: q mod M ∈ Residues.
 type Constraint struct {
-	M        int64
-	Residues []int64
+	M        int64   `json:"modulus"`
+	Residues []int64 `json:"residues"`
+}
+
+// LocalConstraints returns the independent character constraints that are
+// combined by CongruenceClasses. The constraints are returned in character
+// signature order and are useful for explaining the CRT computation.
+func (cs *CharacterSystem) LocalConstraints(sig []int) ([]Constraint, error) {
+	if len(sig) != cs.Mu {
+		return nil, fmt.Errorf("signature has %d entries, want μ = %d", len(sig), cs.Mu)
+	}
+	constraints := make([]Constraint, 0, len(cs.OddPrimes)+1)
+	idx := 0
+	if two := cs.twoAdicConstraint(sig, &idx); two != nil {
+		constraints = append(constraints, *two)
+	}
+	for _, p := range cs.OddPrimes {
+		constraints = append(constraints, quadraticResidueConstraint(p, sig[idx]))
+		idx++
+	}
+	return constraints, nil
 }
 
 // CongruenceClasses converts a target genus signature into congruence
@@ -25,18 +44,9 @@ type Constraint struct {
 // l > maxClasses (pass maxClasses <= 0 for no limit); this keeps huge
 // conductors usable for reporting without enumerating billions of residues.
 func (cs *CharacterSystem) CongruenceClasses(sig []int, maxClasses int64) (m int64, classes []int64, count *big.Int, err error) {
-	if len(sig) != cs.Mu {
-		return 0, nil, nil, fmt.Errorf("signature has %d entries, want μ = %d", len(sig), cs.Mu)
-	}
-
-	constraints := make([]Constraint, 0, len(cs.OddPrimes)+1)
-	idx := 0
-	if two := cs.twoAdicConstraint(sig, &idx); two != nil {
-		constraints = append(constraints, *two)
-	}
-	for _, p := range cs.OddPrimes {
-		constraints = append(constraints, quadraticResidueConstraint(p, sig[idx]))
-		idx++
+	constraints, err := cs.LocalConstraints(sig)
+	if err != nil {
+		return 0, nil, nil, err
 	}
 
 	m = int64(1)

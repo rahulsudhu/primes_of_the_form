@@ -1,0 +1,13 @@
+.git
+.github
+**/.DS_Store
+**/node_modules
+web/node_modules
+web/test-results
+web/playwright-report
+web/*.tsbuildinfo
+web/dist
+profile.cov
+*.md
+agent-tools
+agent-transcripts

@@ -1,21 +1,12 @@
-// Command potf-server serves the potf web app: the React UI (embedded at
-// build time) plus a JSON API wrapping the same qf.Run the CLI uses.
-//
-// Usage:
-//
-//	potf-server [-addr :8080] [-compute-budget 10s] [-max-classes 512]
-//
-// Endpoints:
-//
-//	GET /api/v1/classify?n=5[&maxClasses=512]   the classification as JSON
-//	GET /api/v1/healthz                         liveness probe
-//	GET /                                       the web UI
+// Command potf-server serves the structured topograph API and web explorer.
 package main
 
 import (
 	"context"
-	"errors"
+	"embed"
 	"flag"
+	"fmt"
+	"io/fs"
 	"log/slog"
 	"net/http"
 	"os"
@@ -23,52 +14,53 @@ import (
 	"syscall"
 	"time"
 
-	"potf/internal/server"
+	"potf/internal/api"
 )
 
+//go:embed static/*
+var staticFiles embed.FS
+
 func main() {
-	addr := flag.String("addr", ":8080", "listen address")
-	computeBudget := flag.Duration("compute-budget", 10*time.Second, "per-request classification time limit")
-	maxClasses := flag.Int64("max-classes", 512, "default cap on enumerated congruence classes per request")
+	addr := flag.String("addr", defaultAddr(), "HTTP listen address")
 	flag.Parse()
 
-	log := slog.New(slog.NewTextHandler(os.Stderr, nil))
-
-	handler := server.New(server.Options{
-		ComputeBudget: *computeBudget,
-		MaxClasses:    *maxClasses,
-		Log:           log,
-	})
-
-	srv := &http.Server{
+	assets, err := fs.Sub(staticFiles, "static")
+	if err != nil {
+		slog.Error("load embedded assets", "error", err)
+		os.Exit(1)
+	}
+	server := &http.Server{
 		Addr:              *addr,
-		Handler:           handler,
+		Handler:           api.NewHandler(assets),
 		ReadHeaderTimeout: 5 * time.Second,
-		// WriteTimeout must outlast the compute budget or slow classifications
-		// would be cut off mid-response.
-		WriteTimeout: *computeBudget + 5*time.Second,
-		IdleTimeout:  60 * time.Second,
+		ReadTimeout:       15 * time.Second,
+		WriteTimeout:      60 * time.Second,
+		IdleTimeout:       90 * time.Second,
+		MaxHeaderBytes:    1 << 20,
 	}
 
 	go func() {
-		log.Info("listening", "addr", *addr)
-		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
-			log.Error("server failed", "err", err)
+		slog.Info("topograph explorer listening", "url", "http://"+*addr)
+		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+			slog.Error("serve HTTP", "error", err)
 			os.Exit(1)
 		}
 	}()
 
-	// Graceful shutdown on SIGINT/SIGTERM: stop accepting, drain in-flight
-	// requests up to the compute budget, then exit.
 	stop := make(chan os.Signal, 1)
 	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
 	<-stop
-
-	ctx, cancel := context.WithTimeout(context.Background(), *computeBudget+5*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	if err := srv.Shutdown(ctx); err != nil {
-		log.Error("shutdown", "err", err)
-		os.Exit(1)
+	if err := server.Shutdown(ctx); err != nil {
+		fmt.Fprintln(os.Stderr, "shutdown:", err)
 	}
-	log.Info("stopped")
+}
+
+// defaultAddr prefers Render/Docker's PORT when set, otherwise local loopback.
+func defaultAddr() string {
+	if port := os.Getenv("PORT"); port != "" {
+		return "0.0.0.0:" + port
+	}
+	return "127.0.0.1:8080"
 }

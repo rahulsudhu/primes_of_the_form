@@ -9,7 +9,9 @@ import (
 // On the topograph, A = f(1,0) and B = f(0,1) are neighboring region values
 // and H labels the edge between them.
 type Form struct {
-	A, H, B int64
+	A int64 `json:"a"`
+	H int64 `json:"h"`
+	B int64 `json:"b"`
 }
 
 // Discriminant returns Δ = H² − 4AB. It is invariant across the topograph.

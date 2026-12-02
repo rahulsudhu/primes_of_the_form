@@ -1,5 +1,5 @@
-# Build pipeline: the frontend compiles into internal/ui/dist, which the Go
-# binary embeds — `make build` produces one self-contained potf-server.
+# Build pipeline: the frontend compiles into cmd/potf-server/static, which the
+# Go binary embeds — `make build` produces one self-contained potf-server.
 
 .PHONY: all build ui server test test-go test-web run dev clean
 
@@ -8,16 +8,15 @@ all: build
 ## build: full production build — UI first, then the embedding server binary
 build: ui server
 
-## ui: compile the React frontend into internal/ui/dist
+## ui: compile the React frontend into cmd/potf-server/static
 ui:
 	cd web && npm ci && npm run build
-	@touch internal/ui/dist/.gitkeep  # vite empties the dir; keep the committed placeholder
 
-## server: compile potf-server (embeds whatever is in internal/ui/dist)
+## server: compile potf-server (embeds whatever is in cmd/potf-server/static)
 server:
 	go build -o bin/potf-server ./cmd/potf-server
 
-## test: run everything CI runs
+## test: run Go and web unit checks
 test: test-go test-web
 
 test-go:
@@ -25,9 +24,9 @@ test-go:
 	go test ./...
 
 test-web:
-	cd web && npm ci && npm run lint && npx tsc -b
+	cd web && npm ci && npm test && npm run typecheck
 
-## run: build then serve on :8080
+## run: build then serve (honors PORT if set)
 run: build
 	./bin/potf-server
 
@@ -37,5 +36,4 @@ dev:
 	cd web && npm install && npm run dev
 
 clean:
-	rm -rf bin web/node_modules internal/ui/dist
-	mkdir -p internal/ui/dist && touch internal/ui/dist/.gitkeep
+	rm -rf bin web/node_modules cmd/potf-server/static/assets
